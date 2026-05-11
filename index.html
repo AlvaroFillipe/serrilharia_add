@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>ADD ConstruDecor - Anúncio Interativo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #0a0a0a;
+            font-family: 'YouTube Sans', 'Roboto', 'Segoe UI', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        /* Simulação do player do YouTube */
+        .youtube-player-sim {
+            max-width: 1200px;
+            width: 100%;
+            background: #000;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.5);
+            position: relative;
+        }
+
+        /* Área do vídeo (simulação) */
+        .video-container {
+            position: relative;
+            background: #1a1a2e;
+            aspect-ratio: 16 / 9;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        /* Thumbnail do vídeo simulado */
+        .video-thumb {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0.6;
+        }
+
+        .play-icon {
+            position: absolute;
+            font-size: 5rem;
+            color: rgba(255,255,255,0.8);
+            background: rgba(0,0,0,0.5);
+            width: 90px;
+            height: 90px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(5px);
+            pointer-events: none;
+        }
+
+        /* ANÚNCIO SOBREPOSTO (estilo YouTube TrueView) */
+        .ad-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(0,0,0,0.85) 0%, rgba(30,60,44,0.9) 100%);
+            backdrop-filter: blur(3px);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 20;
+            transition: all 0.3s ease;
+            padding: 20px;
+        }
+
+        /* Botão pular anúncio (skip) */
+        .skip-button {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(0,0,0,0.75);
+            color: white;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 40px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            cursor: pointer;
+            z-index: 30;
+            backdrop-filter: blur(4px);
+            font-family: monospace;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .skip-button:hover {
+            background: #ffb347;
+            color: #1e3c2c;
+        }
+
+        .timer-ring {
+            background: #ffb347;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+            font-weight: bold;
+            color: #1e3c2c;
+        }
+
+        /* Conteúdo do anúncio (propaganda) */
+        .ad-content {
+            text-align: center;
+            max-width: 700px;
+            width: 90%;
+            animation: fadeSlideUp 0.5s ease-out;
+        }
+
+        @keyframes fadeSlideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .badge-add {
+            background: #ffb347;
+            display: inline-block;
+            padding: 6px 20px;
+            border-radius: 60px;
+            font-weight: 800;
+            color: #1e3c2c;
+            letter-spacing: 2px;
+            font-size: 0.9rem;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.3);
+        }
+
+        .ad-title {
+            font-size: 2.8rem;
+            font-weight: 800;
+            color: white;
+            margin-bottom: 12px;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.5);
+        }
+
+        .ad-title span {
+            background: #ffb347;
+            padding: 0 12px;
+            border-radius: 20px;
+            color: #1e3c2c;
+            display: inline-block;
+        }
+
+        .ad-description {
+            font-size: 1.2rem;
+            color: #f0f0e0;
+            margin-bottom: 28px;
+            line-height: 1.4;
+        }
+
+        .cta-button {
+            background: #ffb347;
+            border: none;
+            padding: 14px 32px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border-radius: 60px;
+            color: #1e3c2c;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-top: 10px;
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+        }
+
+        .cta-button:hover {
+            transform: scale(1.03);
+            background: #ffaa33;
+            box-shadow: 0 12px 28px rgba(0,0,0,0.4);
+        }
+
+        /* Área do canal e detalhes (barra abaixo do vídeo) */
+        .channel-bar {
+            background: #0f0f0f;
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+            border-top: 1px solid #272727;
+        }
+
+        .channel-icon {
+            width: 40px;
+            height: 40px;
+            background: #ffb347;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: #1e3c2c;
+        }
+
+        .channel-name {
+            color: white;
+            font-weight: 500;
+        }
+
+        .video-title {
+            color: #aaa;
+            font-size: 0.85rem;
+            flex: 1;
+        }
+
+        /* Modal de orçamento estilo material design */
+        .modal-budget {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.85);
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            backdrop-filter: blur(8px);
+        }
+
+        .modal-card {
+            background: #fffef7;
+            max-width: 550px;
+            width: 90%;
+            border-radius: 28px;
+            overflow: hidden;
+            box-shadow: 0 25px 40px rgba(0,0,0,0.5);
+            animation: fadeSlideUp 0.3s;
+        }
+
+        .modal-header {
+            background: #1e3c2c;
+            color: white;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h3 {
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 1.8rem;
+            color: white;
+            cursor: pointer;
+            opacity: 0.8;
+        }
+
+        .modal-body {
+            padding: 20px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .produtos-lista {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .produto-add-item {
+            background: #f3efe2;
+            border-radius: 60px;
+            padding: 10px 18px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: 0.1s;
+        }
+
+        .produto-add-item:hover {
+            background: #e8e0ce;
+        }
+
+        .produto-info {
+            font-weight: 600;
+            color: #2d4a36;
+        }
+
+        .preco-prod {
+            color: #c25d00;
+            font-weight: 800;
+        }
+
+        .btn-add-mini {
+            background: #ffb347;
+            border: none;
+            padding: 6px 16px;
+            border-radius: 40px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.1s;
+        }
+
+        .carrinho-resumo {
+            border-top: 2px dashed #cfbd95;
+            padding-top: 16px;
+            margin-top: 8px;
+        }
+
+        .cart-item-resumo {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.9rem;
+            margin-bottom: 8px;
+        }
+
+        .total-orc {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: #c25d00;
+            text-align: right;
+            margin-top: 12px;
+        }
+
+        .btn-finalizar {
+            background: #1e3c2c;
+            color: white;
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 40px;
+            font-weight: bold;
+            margin-top: 12px;
+            cursor: pointer;
+        }
+
+        .badge-qtd {
+            background: #ffb347;
+            border-radius: 20px;
+            padding: 2px 8px;
+            font-size: 0.7rem;
+            margin-left: 6px;
+        }
+
+        /* Controle do anúncio (desaparecer após skip) */
+        .hidden-ad {
+            display: none;
+        }
+
+        @media (max-width: 700px) {
+            .ad-title {
+                font-size: 1.8rem;
+            }
+            .cta-button {
+                padding: 10px 20px;
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="youtube-player-sim">
+    <!-- Área do vídeo falso com anúncio -->
+    <div class="video-container" id="videoContainer">
+        <img src="https://picsum.photos/id/104/1280/720" alt="video thumbnail" class="video-thumb">
+        <div class="play-icon">▶️</div>
+        
+        <!-- ANÚNCIO (OVERLAY) -->
+        <div class="ad-overlay" id="adOverlay">
+            <div class="ad-content">
+                <div class="badge-add">⚡ ANÚNCIO</div>
+                <div class="ad-title">
+                    🧱 <span>ADD ConstruDecor</span> 🛠️
+                </div>
+                <div class="ad-description">
+                    Reformar ou construir? <strong>Adicione materiais de construção e decoração</strong> em 1 clique.<br>
+                    Orçamento rápido, entrega ágil e os melhores preços!
+                </div>
+                <button class="cta-button" id="mainCtaBtn">
+                    🛒 FAZER ORÇAMENTO AGORA ➕
+                </button>
+                <p style="color:#e2cfaa; font-size:0.7rem; margin-top: 20px;">*Orçamento interativo sem compromisso</p>
+            </div>
+            <!-- Botão pular -->
+            <button class="skip-button" id="skipAdBtn">
+                <span class="timer-ring" id="timerSeconds">5</span> Pular anúncio
+            </button>
+        </div>
+    </div>
+    
+    <!-- Barra simulando informações do YouTube -->
+    <div class="channel-bar">
+        <div class="channel-icon">AD</div>
+        <div class="channel-name">ADD ConstruDecor</div>
+        <div class="video-title">Como fazer seu orçamento de materiais em minutos | Dicas de obra</div>
+        <div style="color:#555;">• 12 mil visualizações</div>
+    </div>
+</div>
+
+<!-- MODAL DE ORÇAMENTO (O famoso ADD com produtos reais) -->
+<div id="budgetModal" class="modal-budget">
+    <div class="modal-card">
+        <div class="modal-header">
+            <h3>➕ ADD ORÇAMENTO <span style="font-size:0.9rem;">ConstruDecor</span></h3>
+            <button class="close-modal" id="closeModalBtn">&times;</button>
+        </div>
+        <div class="modal-body">
+            <h4 style="margin-bottom: 12px;">📦 Materiais em destaque:</h4>
+            <div class="produtos-lista" id="produtosListaModal"></div>
+            
+            <div class="carrinho-resumo">
+                <h4>🛒 Seu orçamento ADD:</h4>
+                <div id="listaCarrinhoModal" style="margin: 12px 0;">
+                    <em style="color:gray;">Nenhum item adicionado</em>
+                </div>
+                <div class="total-orc" id="totalOrcModal">R$ 0,00</div>
+                <button class="btn-finalizar" id="finalizarOrcamentoBtn">📄 SOLICITAR ORÇAMENTO</button>
+                <button id="limparCarrinhoModalBtn" style="background:#dbcfa9; margin-top:8px;" class="btn-finalizar">🗑️ Limpar carrinho</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Catálogo de produtos da empresa
+    const catalogo = [
+        { id: 1, nome: "Cimento 50kg", preco: 32.90, emoji: "🧱" },
+        { id: 2, nome: "Tijolo Baiano", preco: 1.25, emoji: "🧱" },
+        { id: 3, nome: "Tinta Acrílica 3.6L", preco: 89.90, emoji: "🎨" },
+        { id: 4, nome: "Massa Corrida 25kg", preco: 47.50, emoji: "🥣" },
+        { id: 5, nome: "Piso Porcelanato", preco: 54.90, emoji: "🔲" },
+        { id: 6, nome: "Fita Led 5m", preco: 29.90, emoji: "💡" },
+        { id: 7, nome: "Espelho Decor 60cm", preco: 79.00, emoji: "🪞" },
+        { id: 8, nome: "Verniz Madeira", preco: 42.50, emoji: "🪵" }
+    ];
+
+    // Carrinho (estrutura simples: { id, nome, preco, quantidade })
+    let carrinho = [];
+
+    // Salvar no localStorage para manter consistência (mas não obrigatório)
+    function salvarStorage() {
+        localStorage.setItem("add_anuncio_carrinho", JSON.stringify(carrinho));
+    }
+
+    function carregarStorage() {
+        const data = localStorage.getItem("add_anuncio_carrinho");
+        if (data) {
+            try {
+                carrinho = JSON.parse(data);
+            } catch(e) { carrinho = []; }
+        } else {
+            carrinho = [];
+        }
+        atualizarModalCarrinho();
+    }
+
+    function adicionarProduto(idProduto) {
+        const produto = catalogo.find(p => p.id === idProduto);
+        if (!produto) return;
+        const existente = carrinho.find(item => item.id === produto.id);
+        if (existente) {
+            existente.quantidade += 1;
+        } else {
+            carrinho.push({
+                id: produto.id,
+                nome: produto.nome,
+                preco: produto.preco,
+                quantidade: 1
+            });
+        }
+        salvarStorage();
+        atualizarModalCarrinho();
+        // feedback sutil
+    }
+
+    function removerItem(idProduto) {
+        carrinho = carrinho.filter(item => item.id !== idProduto);
+        salvarStorage();
+        atualizarModalCarrinho();
+    }
+
+    function alterarQuantidade(idProduto, delta) {
+        const index = carrinho.findIndex(i => i.id === idProduto);
+        if (index !== -1) {
+            const novaQtd = carrinho[index].quantidade + delta;
+            if (novaQtd <= 0) {
+                carrinho.splice(index, 1);
+            } else {
+                carrinho[index].quantidade = novaQtd;
+            }
+            salvarStorage();
+            atualizarModalCarrinho();
+        }
+    }
+
+    function limparCarrinho() {
+        if(confirm("Limpar todos os itens do orçamento?")) {
+            carrinho = [];
+            salvarStorage();
+            atualizarModalCarrinho();
+        }
+    }
+
+    function calcularTotal() {
+        return carrinho.reduce((acc, item) => acc + (item.preco * item.quantidade), 0);
+    }
+
+    function atualizarModalCarrinho() {
+        const container = document.getElementById("listaCarrinhoModal");
+        const totalSpan = document.getElementById("totalOrcModal");
+        if (!container) return;
+        
+        if (carrinho.length === 0) {
+            container.innerHTML = '<em style="color:gray;">Nenhum item adicionado. Clique nos produtos acima para adicionar ao seu orçamento ADD.</em>';
+        } else {
+            let html = '';
+            carrinho.forEach(item => {
+                const subtotal = item.preco * item.quantidade;
+                html += `
+                    <div class="cart-item-resumo" style="border-bottom:1px solid #efebdd; padding-bottom:6px; margin-bottom:6px;">
+                        <div><strong>${item.nome}</strong> 
+                            <span style="display:flex; gap:8px; align-items:center; margin-top:4px;">
+                                <button class="qty-modal-btn" data-id="${item.id}" data-delta="-1" style="background:#e2cfaa; border:none; width:26px; border-radius:30px;">-</button>
+                                <span>${item.quantidade}</span>
+                                <button class="qty-modal-btn" data-id="${item.id}" data-delta="1" style="background:#e2cfaa; border:none; width:26px; border-radius:30px;">+</button>
+                                <button class="remove-modal-btn" data-id="${item.id}" style="background:none; border:none; color:#b25700; margin-left:8px;">🗑️</button>
+                            </span>
+                        </div>
+                        <div>R$ ${subtotal.toFixed(2)}</div>
+                    </div>
+                `;
+            });
+            container.innerHTML = html;
+            // adicionar eventos dinâmicos para os botões dentro do modal
+            document.querySelectorAll('.qty-modal-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const id = parseInt(btn.getAttribute('data-id'));
+                    const delta = parseInt(btn.getAttribute('data-delta'));
+                    alterarQuantidade(id, delta);
+                });
+            });
+            document.querySelectorAll('.remove-modal-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const id = parseInt(btn.getAttribute('data-id'));
+                    removerItem(id);
+                });
+            });
+        }
+        const total = calcularTotal();
+        totalSpan.innerHTML = `💰 TOTAL: R$ ${total.toFixed(2)}`;
+    }
+
+    function renderizarProdutosNoModal() {
+        const containerProd = document.getElementById("produtosListaModal");
+        if (!containerProd) return;
+        let html = '';
+        catalogo.forEach(prod => {
+            html += `
+                <div class="produto-add-item">
+                    <div class="produto-info">
+                        ${prod.emoji} ${prod.nome} 
+                        <span class="preco-prod">R$ ${prod.preco.toFixed(2)}</span>
+                    </div>
+                    <button class="btn-add-mini" data-id="${prod.id}">➕ Adicionar</button>
+                </div>
+            `;
+        });
+        containerProd.innerHTML = html;
+        containerProd.querySelectorAll('.btn-add-mini').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const id = parseInt(btn.getAttribute('data-id'));
+                adicionarProduto(id);
+            });
+        });
+    }
+
+    // Lógica do anúncio estilo YouTube: timer e skip
+    let countdown = 5;
+    let intervalId = null;
+    const adOverlay = document.getElementById('adOverlay');
+    const timerSpan = document.getElementById('timerSeconds');
+
+    function finalizarAnuncio() {
+        if (intervalId) clearInterval(intervalId);
+        if (adOverlay) {
+            adOverlay.classList.add('hidden-ad');
+            adOverlay.style.display = 'none';
+        }
+    }
+
+    function iniciarTimerSkip() {
+        if (intervalId) clearInterval(intervalId);
+        countdown = 5;
+        if (timerSpan) timerSpan.innerText = countdown;
+        intervalId = setInterval(() => {
+            countdown--;
+            if (timerSpan) timerSpan.innerText = countdown >= 0 ? countdown : 0;
+            if (countdown <= 0) {
+                clearInterval(intervalId);
+                intervalId = null;
+                // após 0 segundos, opção pular fica ativa mas não some automaticamente
+                if (timerSpan) timerSpan.innerText = "✔";
+            }
+        }, 1000);
+    }
+
+    function skipAd() {
+        if (countdown > 0) {
+            // só permite pular se countdown <=0? No YouTube padrão, só habilita após 5 seg
+            if(countdown > 0){
+                alert("Você pode pular o anúncio em " + countdown + " segundos...");
+                return;
+            }
+        }
+        finalizarAnuncio();
+    }
+
+    // abrir modal do orçamento (ADD)
+    function abrirModalOrcamento() {
+        const modal = document.getElementById('budgetModal');
+        if (modal) {
+            renderizarProdutosNoModal();
+            atualizarModalCarrinho();
+            modal.style.display = 'flex';
+        }
+    }
+
+    function fecharModal() {
+        const modal = document.getElementById('budgetModal');
+        if (modal) modal.style.display = 'none';
+    }
+
+    function solicitarOrcamento() {
+        if (carrinho.length === 0) {
+            alert("Adicione pelo menos um material ao seu orçamento ADD!");
+            return;
+        }
+        const total = calcularTotal();
+        let itensMsg = carrinho.map(i => `${i.nome} x${i.quantidade}`).join(', ');
+        alert(`✅ Orçamento enviado com sucesso!\n\nItens: ${itensMsg}\nTotal: R$ ${total.toFixed(2)}\n\nUm consultor da ADD ConstruDecor entrará em contato.`);
+        // Opcional: não limpa o carrinho, mas pode manter.
+    }
+
+    // Eventos e inicialização
+    document.addEventListener('DOMContentLoaded', () => {
+        carregarStorage();
+        
+        // timer anúncio
+        iniciarTimerSkip();
+        
+        const skipBtn = document.getElementById('skipAdBtn');
+        if (skipBtn) {
+            skipBtn.addEventListener('click', skipAd);
+        }
+        
+        const ctaBtn = document.getElementById('mainCtaBtn');
+        if (ctaBtn) {
+            ctaBtn.addEventListener('click', (e) => {
+                e.preventDefault();
+                abrirModalOrcamento();
+            });
+        }
+        
+        const closeModalBtn = document.getElementById('closeModalBtn');
+        if (closeModalBtn) closeModalBtn.addEventListener('click', fecharModal);
+        
+        const finalizarBtn = document.getElementById('finalizarOrcamentoBtn');
+        if (finalizarBtn) finalizarBtn.addEventListener('click', solicitarOrcamento);
+        
+        const limparModalBtn = document.getElementById('limparCarrinhoModalBtn');
+        if (limparModalBtn) limparModalBtn.addEventListener('click', limparCarrinho);
+        
+        window.addEventListener('click', (e) => {
+            const modal = document.getElementById('budgetModal');
+            if (e.target === modal) fecharModal();
+        });
+        
+        // preload dos produtos no modal quando abrir, mas também já garantir que existe
+        renderizarProdutosNoModal();
+        atualizarModalCarrinho();
+    });
+</script>
+</body>
+</html>
